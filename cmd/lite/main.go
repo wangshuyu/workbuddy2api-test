@@ -214,6 +214,11 @@ func oauth(w http.ResponseWriter, r *http.Request, start bool) {
 	reply(w, obj{"ok": true})
 }
 func api(w http.ResponseWriter, r *http.Request) {
+	modelAPI(w, r, false)
+}
+
+// Console requests have already passed the administrator session check.
+func modelAPI(w http.ResponseWriter, r *http.Request, console bool) {
 	started := time.Now()
 	rec := requestEntry{Time: started.In(zone).Format("2006-01-02 15:04:05"), Method: "其他", Path: "/v1/…", Status: 200}
 	if r.Method == "GET" || r.Method == "POST" || r.Method == "OPTIONS" {
@@ -225,7 +230,9 @@ func api(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func() {
 		rec.Millis = time.Since(started).Milliseconds()
-		if r.Context().Err() != nil {
+		if r.Context().Err() == context.DeadlineExceeded {
+			rec.Note = "请求超时"
+		} else if r.Context().Err() != nil {
 			rec.Note = "客户端断开"
 		}
 		recordRequest(rec)
@@ -235,7 +242,7 @@ func api(w http.ResponseWriter, r *http.Request) {
 		rec.Note = msg
 		fail(w, status, msg)
 	}
-	if !same(r.Header.Get("Authorization"), "Bearer "+key) {
+	if !console && !same(r.Header.Get("Authorization"), "Bearer "+key) {
 		reject(401, "Invalid API key")
 		return
 	}
@@ -246,7 +253,22 @@ func api(w http.ResponseWriter, r *http.Request) {
 		Messages []json.RawMessage
 	}
 	var body []byte
-	if !models {
+	if console {
+		models = r.URL.Path == "/models"
+		if models {
+			rec.Method, rec.Path = "GET", "/v1/models"
+		} else {
+			rec.Path, rec.Mode = "/v1/chat/completions", "测试"
+			var input struct{ Model string }
+			if json.NewDecoder(r.Body).Decode(&input) != nil || strings.TrimSpace(input.Model) == "" || len(input.Model) > 160 {
+				reject(400, "模型 ID 无效")
+				return
+			}
+			q.Model = input.Model
+			rec.Model = safeLabel(q.Model)
+			body, _ = json.Marshal(obj{"model": q.Model, "messages": []obj{{"role": "user", "content": "Reply only with OK."}}, "max_tokens": 32, "stream": false})
+		}
+	} else if !models {
 		if r.URL.Path != "/v1/chat/completions" || r.Method != "POST" {
 			reject(404, "Unknown endpoint")
 			return
@@ -270,6 +292,10 @@ func api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for i, a := range list {
+		if r.Context().Err() == context.DeadlineExceeded {
+			reject(504, "请求超时")
+			return
+		}
 		rec.Account = safeLabel(a.Nickname)
 		if rec.Account == "" {
 			rec.Account = safeLabel(a.UID)
@@ -286,9 +312,18 @@ func api(w http.ResponseWriter, r *http.Request) {
 			}
 			data := []obj{}
 			for _, m := range ms {
-				data = append(data, obj{"id": m.ID, "object": "model", "owned_by": "codebuddy"})
+				item := obj{"id": m.ID, "object": "model", "owned_by": "codebuddy"}
+				if console {
+					item["vendor"] = m.Vendor
+					item["name"] = m.Name
+				}
+				data = append(data, item)
 			}
-			reply(w, obj{"object": "list", "data": data})
+			result := obj{"object": "list", "data": data}
+			if console {
+				result["account"] = a.Nickname
+			}
+			reply(w, result)
 			event(a.Nickname + " · 获取模型列表")
 			return
 		}
@@ -299,6 +334,10 @@ func api(w http.ResponseWriter, r *http.Request) {
 				rc.Close()
 			}
 			event(fmt.Sprintf("%s · 上游请求失败 %d", a.Nickname, status))
+			if r.Context().Err() == context.DeadlineExceeded {
+				reject(504, "请求超时")
+				return
+			}
 			if r.Context().Err() != nil {
 				rec.Status = 499
 				return
@@ -315,7 +354,13 @@ func api(w http.ResponseWriter, r *http.Request) {
 		} else {
 			var v obj
 			v, e = upstream.Aggregate(rc)
-			if e == nil {
+			if console && e == nil && upstream.EmptyCompletion(v) {
+				reject(502, "模型返回了空响应")
+				return
+			}
+			if console && e == nil {
+				reply(w, obj{"ok": true, "ms": time.Since(started).Milliseconds(), "account": a.Nickname})
+			} else if e == nil {
 				reply(w, v)
 			} else {
 				reject(502, "上游响应不完整")
@@ -405,6 +450,11 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/models", "/model-test":
+		ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
+		defer cancel()
+		modelAPI(w, r.WithContext(ctx), true)
+		return
 	case "/release", "/upgrade":
 		releaseHandler(w, r)
 		return

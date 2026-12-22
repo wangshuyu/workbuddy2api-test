@@ -27,6 +27,10 @@ func TestLite(t *testing.T) {
 	}
 	var calls atomic.Int32
 	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			fmt.Fprint(w, `{"code":0,"data":{"models":[{"id":"test","name":"Test Model","vendor":"fixture","maxOutputTokens":4096}],"agents":[{"name":"cli","models":["test"]}]}}`)
+			return
+		}
 		if calls.Add(1) == 3 {
 			w.WriteHeader(403)
 			return
@@ -99,5 +103,25 @@ func TestLite(t *testing.T) {
 	}
 	if admin("/remove?id="+id, "") != 200 || preferred != "" || len(routeAccounts()) != 1 {
 		t.Fatal("remove")
+	}
+	for _, path := range []string{"/model-test", "/models"} {
+		req := httptest.NewRequest("POST", path, nil)
+		req.Header.Set("X-Lite", "1")
+		w := httptest.NewRecorder()
+		serve(w, req)
+		if w.Code != 401 {
+			t.Fatal("expected authenticated console", path, w.Code)
+		}
+	}
+	if admin("/model-test", `{}`) != 400 || admin("/model-test", `{"model":"test"}`) != 200 || entries[0].Mode != "测试" || entries[0].Model != "test" {
+		t.Fatal("model probe", entries[0])
+	}
+	req = httptest.NewRequest("POST", "/models", nil)
+	req.Header.Set("X-Lite", "1")
+	req.AddCookie(&http.Cookie{Name: "wbLite", Value: session})
+	w = httptest.NewRecorder()
+	serve(w, req)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"vendor":"fixture"`) || strings.Contains(w.Body.String(), key) {
+		t.Fatal("model list", w.Code, w.Body.String())
 	}
 }

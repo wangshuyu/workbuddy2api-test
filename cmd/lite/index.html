@@ -19,13 +19,88 @@ h1{font-size:26px}article{border-radius:13px;margin:24px 0}article h2{margin:0 0
 #login,#setup{margin:12vh auto;width:min(90%,390px)}
 #change,#changeEmail{max-width:490px;margin:24px 0;box-shadow:none;padding:26px}
 label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:62vh;line-height:2.2}#empty{padding:58px 0}
-#rows strong,#days strong{overflow-wrap:anywhere}#filter{width:min(100%,220px)}
+#rows strong{overflow-wrap:anywhere}#filter{width:min(100%,220px)}
 @media(max-width:760px){#desk{display:block}aside{height:auto;padding:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;z-index:2}aside b{margin:0;padding:0}nav{grid-row:2;grid-column:1/-1;display:flex;gap:0}nav a{flex-direction:column;padding:7px 4px;gap:3px;font-size:12px;flex:1;white-space:nowrap}#exit{padding:6px}#exit svg{display:none}.content{padding:26px 4%}article{padding:16px}h1{font-size:22px}}
 </style>
 <style>
 .scroll{overflow:auto;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #e5ebef;padding:12px 9px;white-space:nowrap}th{color:#537071;background:#f3f7f7}td:last-child{white-space:normal;min-width:90px}td:nth-child(2),td:nth-child(3),td:nth-child(4){white-space:normal;overflow-wrap:anywhere;min-width:85px;max-width:150px}td:nth-child(7){font-weight:700;color:#106759}tr.bad td:nth-child(7){color:#b74222}#reqType{border:1px solid #d7dfe4;padding:10px;border-radius:9px;background:white;color:inherit;font:inherit}#reqSearch{max-width:100%}button:disabled{opacity:.5;cursor:default}#requests article{padding:18px}
 @media(max-width:760px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{flex-direction:row;justify-content:center}nav svg{width:16px}}
-.brand{display:flex;align-items:center;line-height:1.25;font-size:19px;letter-spacing:0}.brand small{display:block;font-size:13px;font-weight:500;color:inherit;opacity:.82;margin-top:3px}.brand i{font-size:18px;flex:none}</style><main><div id="notice" role="status"></div>
+.brand{display:flex;align-items:center;line-height:1.25;font-size:19px;letter-spacing:0}.brand small{display:block;font-size:13px;font-weight:500;color:inherit;opacity:.82;margin-top:3px}.brand i{font-size:18px;flex:none}</style><style>
+.account-list{padding:0;overflow:hidden}
+.summary{background:#f8fcfb;padding:20px 24px;border-bottom:1px solid #dfeae6}
+.summary h2{margin:0 0 3px;display:flex;gap:12px;align-items:center}
+#progress{font-size:14px;color:#126556;font-weight:600}
+#check{color:#106759;border-color:#b8d6ce;padding:8px 15px}
+.account-list .entry{display:grid;grid-template-columns:minmax(0,1fr) 114px 56px;align-items:center;gap:20px;padding:21px 24px}
+.account-list .entry:first-child{border-top:0}
+.identity,.nickname{display:flex;align-items:center;gap:12px;min-width:0}
+.nickname{flex-wrap:wrap;gap:6px 10px}
+.avatar{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#125e55;background:#dcf1eb;font-weight:600}
+.entry:nth-child(even) .avatar{background:#e9edff;color:#425c9e}
+.badge{color:#405ca0;font-size:12px;background:#eff3ff;padding:2px 8px;border-radius:6px}
+.sign-state{font-size:14px;display:flex;align-items:center;gap:7px;color:#9a6112}
+.sign-state.done{color:#147356}
+.sign-state:before{content:'';border-radius:50%;height:7px;width:7px;background:currentColor}
+.entry button{justify-self:end;white-space:nowrap}
+@media(max-width:900px){.account-list .entry{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:16px}.entry button{grid-column:2;grid-row:1/3}.sign-state{margin-left:50px}.summary{padding:16px}.summary small{font-size:12px}}
+#dashboard{font-variant-numeric:tabular-nums}
+#dashboard a{text-decoration:none;background:none;border:0;padding:0;color:#106759}
+#dashboard .row h2{margin:0}
+#dashboard article{min-width:0;margin:0;padding:20px}
+#dashTime{font-size:13px}
+.metrics,.panels{display:grid;gap:14px;margin:18px 0}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panels{grid-template-columns:minmax(0,1.8fr) minmax(238px,1fr)}
+#dashboard .metric{display:block;padding:17px 18px;background:white;border:1px solid #dee6e8;border-radius:13px;min-width:0;color:#162838}
+#dashboard .metric:hover{border-color:#56a99d}
+.metric span{display:flex;align-items:center;gap:8px;color:#526675;font-weight:500}
+.metric svg{width:17px;height:17px;color:#107866}
+.metric strong{display:block;font-size:29px;letter-spacing:-1px;margin:5px 0 0}
+.metric small{font-weight:400;font-size:12px;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#range{color:#355461;background:white;padding:5px;border:1px solid #dde5e9;border-radius:7px}
+#dashboard .legend{font-size:12px;display:flex;gap:16px;color:#637687;margin:12px 0}
+.legend span:before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;background:#198673;border-radius:2px}
+.legend span+span:before{background:#eb9361}
+#bars{display:flex;align-items:end;gap:1.5%;height:134px;position:relative;margin:15px 0 24px 28px;border-bottom:1px solid #dfe6ea}
+.gridline{position:absolute;left:0;right:0;border-top:1px dashed #e3eaee;pointer-events:none}
+.gridline small{position:absolute;right:calc(100% + 6px);top:-11px;font-size:11px}
+#bars .hour{flex:1;position:relative;height:100%;display:flex;align-items:center;justify-content:end;flex-direction:column}
+.hour div{width:100%;max-width:36px;background:#198673}
+.hour .failed{background:#eb9361}
+.hour div:first-child{border-radius:4px 4px 0 0}
+.hour small{position:absolute;font-size:11px;top:calc(100% + 4px)}
+.hour:hover{background:#1786730d}
+#modelStats{margin-top:17px}
+.modelName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:14px}
+.track{background:#edf2f4;height:7px;border-radius:4px;margin:6px 0 14px;overflow:hidden}
+.track div{background:#198673;height:100%;border-radius:4px}
+#recent{margin-top:12px}
+.reqline{display:grid;grid-template-columns:72px minmax(0,1.3fr) minmax(0,1fr) 74px 70px;gap:10px;align-items:center;border-top:1px solid #eef1f3;padding:11px 0;font-size:13px}
+.reqline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reqline span:nth-last-child(-n+2){text-align:right}
+.reqline:first-child{color:#657687;border:0}
+.positive{color:#10735d}.negative{color:#b44e28}
+#dashboard .muted{padding:32px 0;text-align:center;color:#758795;font-size:14px}
+@media(min-width:761px) and (max-width:1030px),(max-width:680px){.metrics{grid-template-columns:1fr 1fr}.panels{grid-template-columns:100%}}
+@media(max-width:760px){nav{grid-template-columns:repeat(4,1fr)}nav a{flex-direction:column;gap:1px;font-size:12px;padding:5px 0}#dashboard article,#dashboard .metric{padding:14px}.metric strong{font-size:24px}.metrics,.panels{gap:10px;margin:12px 0}}
+@media(max-width:540px){.reqline{grid-template-columns:58px minmax(0,1fr) 52px 55px;gap:5px;font-size:12px}.reqline span:nth-child(3){display:none}#dashTime{font-size:11px}#dashboard .metric{padding:12px}.hour small{font-size:10px}}
+#models article{padding:0 20px}
+.mfilter{padding:20px 0}
+.mfilter input{min-width:0;flex:1;max-width:380px}
+.mfilter select{border:1px solid #d7dfe4;border-radius:9px;background:white;color:inherit;padding:10px;font:inherit;max-width:46%}
+.mrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 72px 64px 142px;align-items:center;gap:12px;padding:16px 0;border-top:1px solid #e8edef;font-size:14px;overflow-wrap:anywhere}
+.mhead{color:#647785;font-size:13px;padding:10px 0}.mhead span:last-child{text-align:right}
+.mid{display:block;font:13px/1.5 Consolas,monospace;color:#68808c;user-select:all}
+.mactions{display:flex;gap:8px;justify-content:end}
+.mactions button{padding:6px 10px;color:#106759;white-space:nowrap}
+.mresult{grid-column:1/-1;text-align:right;font-size:13px}
+.mempty{text-align:center;padding:32px}
+@media(max-width:970px){
+.mrow{grid-template-columns:minmax(0,1fr) auto auto;gap:10px 12px}
+.mhead{display:none}.minfo{grid-column:1/3}.mactions{grid-area:1/3}.mcount:before{content:'调用 '}.mrate:before{content:'成功率 '}.mcount,.mrate,.mvendor{font-size:12px;color:#647785}.mrate{text-align:right}
+}
+@media(max-width:520px){#models article{padding:0 14px}.mfilter input{flex-basis:100%}.mfilter select{max-width:100%}.mrow{grid-template-columns:1fr auto}.minfo{grid-column:1/-1}.mactions{grid-area:2/2}.mrate{grid-area:3/2}}
+</style><main><div id="notice" role="status"></div>
 <form id="setup" hidden><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b><h2 style="margin-top:20px">创建管理员</h2><p>首次使用，请设置登录邮箱和密码。系统将自动生成独立的 API Key。</p>
 <label>登录邮箱<input id="firstEmail" type="email" maxlength="254" autocomplete="username" required></label>
 <label>登录密码<input id="firstPassword" type="password" minlength="7" autocomplete="new-password" required><small>至少 7 个字符，最多 72 字节</small></label>
@@ -35,21 +110,42 @@ label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:6
 <form id="login" hidden><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b><p>请使用管理员邮箱登录</p><label>邮箱<input type="email" id="email" autocomplete="username" required></label><label>密码<input type="password" id="pw" autocomplete="current-password" required></label><button class="go">登录</button></form>
 <div id="desk" hidden><aside><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b>
 <nav aria-label="管理菜单">
+<a href="#dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>仪表盘</a>
 <a href="#accounts"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-18a4 4 0 0 1 0 8m2 3q4 1 4 7"/></svg>账号管理</a>
-<a href="#checkin"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>签到管理</a>
 <a href="#requests"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>请求日志</a>
 <a href="#history"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 9h3m-3 4h6m-6 4h6"/></svg>运行日志</a>
+<a href="#models"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>模型管理</a>
 <a href="#proxy"><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>反代 API</a>
 <a href="#security"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>账号与密码</a>
 <a href="#system"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 6v6h6M12 8v4l3 2"/></svg>系统设置</a>
 </nav><button id="exit"><svg viewBox="0 0 24 24"><path d="M11 3H4v18h7m-1-9h12m-5-5 5 5-5 5"/></svg>退出登录</button></aside>
 <div class="content">
-<section id="accounts"><div class="row"><h1>账号管理 <span class="pill" id="count"></span></h1><button class="go" id="add">＋ 添加账号</button></div>
-<p>通过 CodeBuddy 授权，API 请求将自动轮换账号。</p>
+<section id="dashboard">
+<div class="row"><h1>仪表盘</h1><small id="dashTime" role="status">正在加载…</small></div>
+<div class="metrics">
+<a href="#accounts" class="metric"><span><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-18a4 4 0 0 1 0 8m2 3q4 1 4 7"/></svg>授权账号</span><strong id="dashAccounts">—</strong><small id="dashPriority"></small></a>
+<a href="#accounts" class="metric"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>今日签到</span><strong id="dashSigned">—</strong><small id="dashPending"></small></a>
+<a href="#requests" class="metric"><span><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>请求次数</span><strong id="dashCount">—</strong><small id="dashDuration"></small></a>
+<a href="#requests" class="metric" id="errorsLink"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>请求成功率</span><strong id="dashRate">—</strong><small id="dashErrors"></small></a>
+</div>
+<div class="panels">
+<article><div class="row"><h2>请求趋势</h2><select id="range" aria-label="统计时间段"><option value="24">近 24 小时</option><option value="6">近 6 小时</option></select></div>
+<div class="legend"><span>成功</span><span>异常</span></div><div id="bars"></div><div class="muted" id="noChart" hidden>暂无请求</div></article>
+<article><div class="row"><h2>模型调用排行</h2><small>次数</small></div><div id="modelStats"></div></article>
+</div>
+<article><div class="row"><h2>最近请求</h2><a href="#requests" id="allRequests">全部日志 →</a></div><div id="recent"></div></article>
+<p style="font-size:12px;margin-top:12px">请求统计基于最近 500 条日志，按北京时间整点分组，每 10 秒刷新。</p>
+</section>
+<section id="accounts" hidden><div class="row"><h1>账号管理 <span class="pill" id="count"></span></h1><button class="go" id="add">＋ 添加账号</button></div>
+
 <article id="link" hidden><a target="_blank" rel="noreferrer" id="oauth">前往 CodeBuddy 授权 ↗</a><p>请在新窗口完成登录，授权后此页会自动更新。</p></article>
-<article><h2>已授权账号</h2><div id="empty">暂无账号，点击「添加账号」开始授权。</div><div id="rows"></div></article></section>
-<section id="checkin" hidden><div class="row"><h1>签到管理</h1><button id="check" class="go">立即签到</button></div><p>每天北京时间 09:00 自动签到，21:00 补签。已签到的账号会自动跳过。</p>
-<article><div class="row"><h2>今日签到</h2><span id="progress" class="pill"></span></div><div id="days"></div></article></section>
+<article class="account-list">
+<div class="row summary"><div><h2>今日签到 <span id="progress"></span></h2>
+<small>北京时间 09:00 自动签到，21:00 补签</small></div>
+<button id="check">立即签到</button></div>
+<div id="empty">暂无账号，点击「添加账号」开始授权。</div>
+<div id="rows"></div>
+</article></section>
 <section id="requests" hidden>
 <div class="row"><h1>请求日志</h1><button id="refreshReq">刷新</button></div>
 <p>最近 500 次 API 请求 · 北京时间 · 请求结束后记录，每 10 秒刷新</p>
@@ -60,11 +156,21 @@ label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:6
 <div class="row"><button id="prevReq">上一页</button><small id="reqPage"></small><button id="nextReq">下一页</button></div>
 </article></section>
 <section id="history" hidden><div class="row"><h1>运行日志</h1><input type="search" id="filter" placeholder="搜索日志" aria-label="搜索日志"></div><p>最近 200 条记录 · 北京时间 · 每 10 秒刷新</p><article><pre id="logs"></pre></article></section>
+<section id="models" hidden>
+<div class="row"><h1>模型管理</h1><button class="go" id="reloadModels">刷新列表</button></div>
+<p id="modelSource" role="status"></p>
+<article>
+<div class="row mfilter"><input id="searchModels" type="search" placeholder="搜索模型名称、ID 或厂商" aria-label="搜索模型"><select id="vendor" aria-label="按厂商筛选"><option value="">全部厂商</option></select></div>
+<div class="mrow mhead"><span>模型 / ID</span><span>厂商</span><span>调用次数</span><span>成功率</span><span>操作</span></div>
+<div id="modelRows"></div>
+</article>
+<p>统计取自最近 500 条请求日志中的聊天请求，不含手动测试。列表随授权账号变化，实际可用性取决于账号权限和额度。</p>
+</section>
 <section id="proxy" hidden><h1>反代 API</h1><p>在兼容 OpenAI 的客户端填写以下地址和密钥。</p><article><h2>优先使用账号</h2>
 <p>所有客户端共用此设置。优先账号不可用时，系统会尝试其他账号。下一次请求仍从优先账号开始。</p>
 <div class="row"><select id="priority" aria-label="优先使用账号" style="min-width:0;flex:1 1 220px;max-width:100%;border:1px solid #d7dfe4;background:white;padding:11px;border-radius:9px;font:inherit"></select>
 <button class="go" id="savePriority" disabled>保存设置</button></div>
-<small id="priorityState" role="status" style="display:block;margin-top:12px;overflow-wrap:anywhere"></small></article><article><h2>Base URL</h2><code id="base"></code></article><article><div class="row"><h2>API Key</h2><button id="show">显示密钥</button></div><small>密钥将在 30 秒后自动隐藏。</small><code id="key" hidden></code></article><article><h2>可用接口</h2><code>GET   /v1/models</code><code>POST  /v1/chat/completions</code><p>支持流式和非流式聊天。请求头使用 Authorization: Bearer &lt;API Key&gt;。</p></article></section>
+<small id="priorityState" role="status" style="display:block;margin-top:12px;overflow-wrap:anywhere"></small></article><article><h2>Base URL</h2><code id="base"></code></article><article><div class="row"><h2>API Key</h2><button id="show">显示密钥</button></div><small>密钥将在 30 秒后自动隐藏。</small><code id="key" hidden></code></article><article><div class="row"><h2>可用接口</h2><a href="#models">查看模型列表 →</a></div><code>GET   /v1/models</code><code>POST  /v1/chat/completions</code><p>支持流式和非流式聊天。请求头使用 Authorization: Bearer &lt;API Key&gt;。</p></article></section>
 <section id="system" hidden><h1>系统设置</h1><article><div class="row"><h2>版本更新</h2><button class="go" id="checkUpdate">检查更新</button></div>
 <p>当前版本 <strong id="version"></strong></p><div id="releaseState" role="status"></div>
 <div id="releaseDetail" hidden><h2 style="margin-top:18px">更新日志</h2><pre id="notes"></pre><p><a target="_blank" rel="noopener noreferrer" href="https://github.com/wangshuyu/workbuddy2api-test/releases" style="background:none;border:0;color:#106759;padding:0">查看全部版本 ↗</a></p>
@@ -100,7 +206,162 @@ function renderReq(){
  const td=document.createElement('td');td.textContent=v||'—';tr.append(td)}
  return tr}))
 }
-async function refreshReq(){if(!$('requests').hidden&&!$('desk').hidden){reqs=await call('requests');renderReq()}}
+function dashboardAccounts(x){
+ const total=x.rows.length,signed=x.rows.filter(a=>a.day===x.today).length
+ const priority=x.rows.find(a=>a.id===x.preferred)
+ $('dashAccounts').textContent=total
+ $('dashPriority').textContent=!total?'添加账号 →':priority?'优先使用 '+priority.label:'自动轮换'
+ $('dashPriority').title=$('dashPriority').textContent
+ $('dashSigned').textContent=signed+' / '+total
+ $('dashPending').textContent=!total?'暂无账号':total===signed?'今日全部已签到':(total-signed)+' 个账号待签到'
+}
+function element(tag,cls,value){
+ const el=document.createElement(tag);el.className=cls
+ if(value!=null)el.textContent=value
+ return el
+}
+function drawDashboard(){
+ const hours=Number($('range').value),hour=3600000
+ const now=Date.now(),start=Math.floor(now/hour)-hours+1
+ const buckets=Array.from({length:hours},()=>({good:0,bad:0}))
+ const models=new Map(),list=[]
+ let errors=0,duration=0
+ for(const r of reqs){
+  const i=Math.floor(Date.parse(r.Time.replace(' ','T')+'+08:00')/hour)-start
+  if(!buckets[i])continue
+  list.push(r);duration+=r.Millis
+  if(r.Note||r.Status>=400){errors++;buckets[i].bad++}else buckets[i].good++
+  if(r.Model)models.set(r.Model,1+(models.get(r.Model)||0))
+ }
+ const n=list.length
+ $('dashTime').textContent='北京时间 '+new Date(now+8*hour).toISOString().slice(11,19)+' 更新'
+ $('dashCount').textContent=n
+ $('dashDuration').textContent=n?'平均耗时 '+Math.round(duration/n)+' ms':'暂无耗时数据'
+ $('dashRate').textContent=n?Number((100*(n-errors)/n).toFixed(1))+'%':'—'
+ $('dashErrors').textContent=errors+' 次异常'+(errors?' · 查看 →':'')
+ $('dashErrors').className=errors?'negative':''
+ const max=Math.max(...buckets.map(b=>b.good+b.bad)),top=2*Math.ceil(max/2)||2
+ const bars=$('bars');bars.replaceChildren();bars.hidden=!n;$('noChart').hidden=!!n
+ for(const t of [0,0.5,1]){
+  const line=element('div','gridline');line.style.bottom=t*100+'%';line.append(element('small','',top*t));bars.append(line)
+ }
+ buckets.forEach((b,i)=>{
+  const col=element('div','hour')
+  const label=String((start+i+8)%24).padStart(2,'0')
+  col.title=label+':00 · 成功 '+b.good+' · 异常 '+b.bad
+  col.setAttribute('aria-label',col.title)
+  for(const k of ['bad','good'])if(b[k]){
+   const part=element('div',k==='bad'?'failed':'')
+   part.style.height=b[k]*100/top+'%';col.append(part)
+  }
+  if(hours===6||i%4===0||i===hours-1)col.append(element('small','',label))
+  bars.append(col)
+ })
+ const rank=$('modelStats');rank.replaceChildren()
+ const sorted=[...models].sort((a,b)=>b[1]-a[1]).slice(0,4)
+ if(!sorted.length)rank.append(element('div','muted','暂无模型调用'))
+ for(const [name,count] of sorted){
+  const row=element('div','row'),track=element('div','track'),fill=element('div','')
+  const title=element('span','modelName',name);title.title=name
+  row.append(title,element('small','',count))
+  fill.style.width=100*count/sorted[0][1]+'%';track.append(fill);rank.append(row,track)
+ }
+ const recent=$('recent');recent.replaceChildren()
+ function logLine(values,status){
+  const line=element('div','reqline')
+  values.forEach((v,i)=>{const cell=element('span',i===4?status:'',v);cell.title=String(v);line.append(cell)})
+  recent.append(line)
+ }
+ logLine(['时间','模型 / 接口','账号','耗时','状态'],'')
+ for(const r of reqs.slice(0,5)){
+  const bad=r.Note||r.Status>=400
+  logLine([r.Time.slice(11),r.Model||r.Path,(/^[a-f0-9]{8}-[a-f0-9-]{27}$/i.test(r.Account)?'—':r.Account||'—'),r.Millis+' ms',bad?(r.Status===200?'中断':r.Status):'成功'],bad?'negative':'positive')
+ }
+ if(!reqs.length)recent.append(element('div','muted','暂无请求记录'))
+}
+$('range').onchange=drawDashboard
+for(const link of document.querySelectorAll('#dashboard a[href="#requests"]')){
+ link.onclick=()=>{$('reqSearch').value='';$('reqType').value=link.id==='errorsLink'&&$('dashErrors').className==='negative'?'bad':'';reqPage=0}
+}
+let catalog=[],modelScope='',modelLoading=false,modelLoaded=false,testing=''
+const checks=new Map()
+async function loadModels(){
+ if(modelLoading||testing||$('models').hidden||$('desk').hidden)return
+ const scope=modelScope
+ modelLoading=true;$('reloadModels').disabled=true
+ $('modelSource').textContent='正在获取模型列表…'
+ try{
+  const x=await call('models')
+  if(scope!==modelScope)return
+  catalog=x.data;modelLoaded=true;checks.clear()
+  $('modelSource').textContent='来源账号 · '+(x.account||'CodeBuddy')+'　共 '+catalog.length+' 个模型'
+  $('vendor').replaceChildren(new Option('全部厂商',''),...[...new Set(catalog.map(m=>m.vendor||'未提供'))].sort().map(v=>new Option(v,v)))
+  renderModels()
+ }catch(e){$('modelSource').textContent=e.message+(catalog.length?'，显示上次结果':'')}
+ finally{modelLoading=false;$('reloadModels').disabled=false;if(scope!==modelScope)loadModels()}
+}
+function syncModels(x){
+ const scope=JSON.stringify([x.preferred,x.rows.map(a=>a.id)])
+ if(modelScope!==scope){
+  modelScope=scope;catalog=[];checks.clear();modelLoaded=false;$('modelRows').replaceChildren()
+  $('modelSource').textContent=x.rows.length?'':'请先到账号管理添加账号'
+ }
+ if(x.rows.length&&!modelLoaded&&!$('models').hidden&&!modelLoading){
+  modelLoaded=true;loadModels()
+ }
+}
+async function copyModel(id,button){
+ try{await navigator.clipboard.writeText(id)}
+ catch{
+  const input=document.createElement('textarea');input.value=id;input.style.position='fixed';input.style.opacity='0';document.body.append(input);input.select()
+  let copied=false
+  try{copied=document.execCommand('copy')}finally{input.remove()}
+  if(!copied){prompt('请手动复制模型 ID',id);return}
+ }
+ button.textContent='已复制';setTimeout(()=>button.textContent='复制 ID',1400)
+}
+async function testModel(id){
+ if(testing||!confirm('通过当前反代发送一次简短对话，可能消耗账号额度。测试 '+id+'？'))return
+ testing=id;$('reloadModels').disabled=true;renderModels()
+ try{
+  const result=await call('model-test',JSON.stringify({model:id}))
+  checks.set(id,{ok:true,msg:'通过 · '+result.ms+' ms'+(result.account?' · '+result.account:'')})
+ }catch(e){checks.set(id,{ok:false,msg:e.message})}
+ finally{testing='';$('reloadModels').disabled=false;renderModels();refreshReq()}
+}
+function renderModels(){
+ const stats=new Map()
+ for(const r of reqs){
+  if(!r.Model||r.Path!=='/v1/chat/completions'||r.Mode==='测试')continue
+  const item=stats.get(r.Model)||{n:0,ok:0}
+  item.n++;if(!r.Note&&r.Status>=200&&r.Status<300)item.ok++
+  stats.set(r.Model,item)
+ }
+ const text=$('searchModels').value.toLowerCase().trim(),vendor=$('vendor').value
+ const visible=catalog.filter(m=>(!vendor||vendor===(m.vendor||'未提供'))&&[m.id,m.name,m.vendor].join(' ').toLowerCase().includes(text))
+ $('modelRows').replaceChildren(...visible.map(m=>{
+  const row=element('div','mrow'),info=element('div','minfo')
+  info.append(element('strong','',m.name||m.id))
+  if(m.name&&m.name!==m.id)info.append(element('small','mid',m.id))
+  const actions=element('div','mactions'),copy=element('button','','复制 ID'),test=element('button','',testing===m.id?'测试中…':'测试')
+  copy.onclick=()=>copyModel(m.id,copy);test.onclick=()=>testModel(m.id);test.disabled=!!testing
+  actions.append(copy,test)
+  const stat=stats.get(m.id),count=element('span','mcount',stat?.n||'0'),rate=element('span','mrate',stat?Number((stat.ok/stat.n*100).toFixed(1))+'%':'—')
+  row.append(info,element('span','mvendor',m.vendor||'未提供'),count,rate,actions)
+  const result=checks.get(m.id)
+  if(result)row.append(element('small','mresult '+(result.ok?'positive':'negative'),result.msg))
+  return row
+ }))
+ if(!visible.length)$('modelRows').append(element('p','mempty',catalog.length?'没有匹配的模型':'暂无模型'))
+}
+$('searchModels').oninput=$('vendor').onchange=renderModels
+$('reloadModels').onclick=loadModels
+async function refreshReq(){
+ if($('desk').hidden||($('requests').hidden&&$('dashboard').hidden&&$('models').hidden))return
+ reqs=await call('requests')
+ if(!$('requests').hidden)renderReq()
+ if(!$('dashboard').hidden)drawDashboard();if(!$('models').hidden)renderModels()
+}
 $('refreshReq').onclick=refreshReq
 $('prevReq').onclick=()=>{reqPage--;renderReq()}
 $('nextReq').onclick=()=>{reqPage++;renderReq()}
@@ -115,7 +376,7 @@ function route(){
  }
  hideKey();$('changeEmail').reset();$('change').reset();$('notice').textContent=''
 }
-window.onhashchange=()=>{route();refreshReq()}
+window.onhashchange=()=>{route();if(!$('models').hidden&&!modelLoaded)update();else refreshReq()}
 function showLogs(){$('logs').textContent=logData.filter(line=>line.includes($('filter').value.trim())).join('\n')||'暂无匹配记录'}
 $('filter').oninput=showLogs
 $('changeEmail').onsubmit=async e=>{
@@ -141,7 +402,7 @@ async function call(path,body=''){
 let savedID='',optionList='',saving=false
 const priority=$('priority')
 function syncPriority(x){
- const choices=[['','自动轮换'],...x.rows.map(a=>[a.id,(a.name||'CodeBuddy')+' · '+a.uid]).sort((a,b)=>a[0].localeCompare(b[0]))]
+ const choices=[['','自动轮换'],...x.rows.map(a=>[a.id,a.label]).sort((a,b)=>a[0].localeCompare(b[0]))]
  const signature=JSON.stringify(choices)
  const selected=priority.value
  if(signature!==optionList){
@@ -164,27 +425,45 @@ $('savePriority').onclick=async()=>{
  }finally{saving=false;priority.disabled=false;$('savePriority').disabled=priority.value===savedID}
 }
 async function update(){
- const x=await call('status');if(!x)return;view(true);syncPriority(x)
+ const x=await call('status');if(!x)return;view(true)
+ const seen=new Map()
+ x.rows.sort((a,b)=>a.id.localeCompare(b.id))
+ for(const a of x.rows){
+  const name=a.name||'CodeBuddy',n=(seen.get(name)||0)+1
+  seen.set(name,n);a.label=n===1?name:name+'（'+n+'）'
+ }
+ syncPriority(x);dashboardAccounts(x);syncModels(x)
  $('currentEmail').textContent=x.email
  $('count').textContent=x.rows.length+' 个账号';$('empty').hidden=!!x.rows.length
  $('progress').textContent=x.rows.filter(a=>a.day===x.today).length+' / '+x.rows.length+' 已签到'
- $('days').textContent=x.rows.length?'':'暂无账号，请先在账号管理中添加。'
  $('check').disabled=!x.rows.some(a=>a.day!==x.today)
  logData=x.logs;showLogs();refreshReq()
- $('rows').replaceChildren(...x.rows.sort((a,b)=>a.id.localeCompare(b.id)).map(a=>{
+ $('rows').replaceChildren(...x.rows.map(a=>{
  const row=document.createElement('div');row.className='row entry'
- const name=document.createElement('strong');name.textContent=(a.name||'CodeBuddy')+' · '+a.uid
- if(a.id===x.preferred)name.textContent+=' · API 优先';const day=document.createElement('small');day.textContent=a.day===x.today?'今日已签到':a.day?'上次签到 '+a.day:'等待签到';if(a.day===x.today)day.className='pill'
- const del=document.createElement('button');del.textContent='移除';del.onclick=async()=>{if(confirm('移除此账号的本地授权？')){await call('remove?id='+a.id);await update()}}
-
- const item=document.createElement('div');item.className='row entry';item.append(name.cloneNode(true),day);$('days').append(item)
- row.append(name,del);return row}))
+ const identity=document.createElement('div');identity.className='identity'
+ const avatar=document.createElement('span');avatar.className='avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=Array.from(a.label)[0]
+ const nickname=document.createElement('div');nickname.className='nickname'
+ const name=document.createElement('strong');name.textContent=a.label;nickname.append(name)
+ if(a.id===x.preferred){
+  const badge=document.createElement('span');badge.className='badge';badge.textContent='API 优先';nickname.append(badge)
+ }
+ identity.append(avatar,nickname)
+ const day=document.createElement('span'),done=a.day===x.today
+ day.className='sign-state'+(done?' done':'');day.textContent=done?'已签到':'待签到'
+ if(a.day)day.title='上次签到 '+a.day
+ const del=document.createElement('button');del.textContent='移除';del.setAttribute('aria-label','移除 '+a.label)
+ del.onclick=async()=>{if(confirm('移除「'+a.label+'」的本地授权？')){await call('remove?id='+a.id);await update()}}
+ row.append(identity,day,del);return row}))
 }
 $('base').textContent=location.origin+'/v1'
 $('login').onsubmit=async e=>{e.preventDefault();await call('login',JSON.stringify({email:$('email').value.trim(),password:$('pw').value}));$('pw').value='';$('notice').textContent='';await update()}
 $('exit').onclick=async()=>{await call('logout');location.reload()}
 $('show').onclick=async()=>{if(!$('key').hidden)return hideKey();$('key').textContent=(await call('key')).key;$('key').hidden=false;$('show').textContent='隐藏密钥';setTimeout(hideKey,30000)}
-$('check').onclick=async()=>{await call('check');$('check').textContent='已提交';setTimeout(()=>{$('check').textContent='立即签到';update()},1800)}
+$('check').onclick=async()=>{
+ $('check').disabled=true
+ try{await call('check');$('check').textContent='已提交'}
+ finally{setTimeout(()=>{$('check').textContent='立即签到';update()},1800)}
+}
 $('add').onclick=async()=>{if(busy)return;$('notice').textContent='';$('add').disabled=true;try{const x=await call('start');flow=x.flow;$('oauth').href=x.url;$('link').hidden=false}finally{$('add').disabled=false}}
 setInterval(async()=>{if(!flow||busy)return;busy=true;try{if((await call('poll')).ok){flow='';$('link').hidden=true;await update()}}catch(e){flow='';$('link').hidden=true;throw e}finally{busy=false}},3500)
 window.onunhandledrejection=e=>$('notice').textContent=e.reason.message

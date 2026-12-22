@@ -24,7 +24,7 @@ import (
 	"time"
 )
 
-var version = "v1.0.0"
+var version = "v1.1.0"
 
 const repo = "wangshuyu/workbuddy2api-test"
 
