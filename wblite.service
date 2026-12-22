@@ -4,6 +4,7 @@ After=network-online.target
 Wants=network-online.target
 [Service]
 Environment=LISTEN=127.0.0.1:7864
+Environment=DATA_DIR=/opt/wb-lite/runtime
 Environment=TMPDIR=/opt/wb-lite/runtime
 User=wblite
 WorkingDirectory=/opt/wb-lite/runtime

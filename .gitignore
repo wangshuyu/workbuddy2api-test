@@ -18,3 +18,9 @@
 *.key
 *.zip
 *.bak
+/data/
+/.updates/
+/dist/
+/package.tar
+/wblite-amd64
+/wblite-arm64

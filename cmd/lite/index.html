@@ -16,7 +16,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .content{width:100%;max-width:1100px;padding:52px 6%;margin:auto;margin-top:0;min-width:0}
 h1{font-size:26px}article{border-radius:13px;margin:24px 0}article h2{margin:0 0 8px}
 #notice{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:3;box-shadow:0 3px 12px #102d3012}
-#login{margin:12vh auto;width:min(90%,390px)}
+#login,#setup{margin:12vh auto;width:min(90%,390px)}
 #change,#changeEmail{max-width:490px;margin:24px 0;box-shadow:none;padding:26px}
 label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:62vh;line-height:2.2}#empty{padding:58px 0}
 #rows strong,#days strong{overflow-wrap:anywhere}#filter{width:min(100%,220px)}
@@ -26,6 +26,12 @@ label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:6
 .scroll{overflow:auto;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #e5ebef;padding:12px 9px;white-space:nowrap}th{color:#537071;background:#f3f7f7}td:last-child{white-space:normal;min-width:90px}td:nth-child(2),td:nth-child(3),td:nth-child(4){white-space:normal;overflow-wrap:anywhere;min-width:85px;max-width:150px}td:nth-child(7){font-weight:700;color:#106759}tr.bad td:nth-child(7){color:#b74222}#reqType{border:1px solid #d7dfe4;padding:10px;border-radius:9px;background:white;color:inherit;font:inherit}#reqSearch{max-width:100%}button:disabled{opacity:.5;cursor:default}#requests article{padding:18px}
 @media(max-width:760px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{flex-direction:row;justify-content:center}nav svg{width:16px}}
 .brand{display:flex;align-items:center;line-height:1.25;font-size:19px;letter-spacing:0}.brand small{display:block;font-size:13px;font-weight:500;color:inherit;opacity:.82;margin-top:3px}.brand i{font-size:18px;flex:none}</style><main><div id="notice" role="status"></div>
+<form id="setup" hidden><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b><h2 style="margin-top:20px">创建管理员</h2><p>首次使用，请设置登录邮箱和密码。系统将自动生成独立的 API Key。</p>
+<label>登录邮箱<input id="firstEmail" type="email" maxlength="254" autocomplete="username" required></label>
+<label>登录密码<input id="firstPassword" type="password" minlength="7" autocomplete="new-password" required><small>至少 7 个字符，最多 72 字节</small></label>
+<label>确认密码<input id="firstConfirm" type="password" minlength="7" autocomplete="new-password" required></label>
+<label id="codeLabel" hidden>初始化验证码<input id="firstCode" autocomplete="one-time-code"><small>请查看服务器启动日志。Docker 用户执行 docker compose logs wblite</small></label>
+<button class="go">创建账号并登录</button></form>
 <form id="login" hidden><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b><p>请使用管理员邮箱登录</p><label>邮箱<input type="email" id="email" autocomplete="username" required></label><label>密码<input type="password" id="pw" autocomplete="current-password" required></label><button class="go">登录</button></form>
 <div id="desk" hidden><aside><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b>
 <nav aria-label="管理菜单">
@@ -35,6 +41,7 @@ label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:6
 <a href="#history"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 9h3m-3 4h6m-6 4h6"/></svg>运行日志</a>
 <a href="#proxy"><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>反代 API</a>
 <a href="#security"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>账号与密码</a>
+<a href="#system"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 6v6h6M12 8v4l3 2"/></svg>系统设置</a>
 </nav><button id="exit"><svg viewBox="0 0 24 24"><path d="M11 3H4v18h7m-1-9h12m-5-5 5 5-5 5"/></svg>退出登录</button></aside>
 <div class="content">
 <section id="accounts"><div class="row"><h1>账号管理 <span class="pill" id="count"></span></h1><button class="go" id="add">＋ 添加账号</button></div>
@@ -58,6 +65,10 @@ label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:6
 <div class="row"><select id="priority" aria-label="优先使用账号" style="min-width:0;flex:1 1 220px;max-width:100%;border:1px solid #d7dfe4;background:white;padding:11px;border-radius:9px;font:inherit"></select>
 <button class="go" id="savePriority" disabled>保存设置</button></div>
 <small id="priorityState" role="status" style="display:block;margin-top:12px;overflow-wrap:anywhere"></small></article><article><h2>Base URL</h2><code id="base"></code></article><article><div class="row"><h2>API Key</h2><button id="show">显示密钥</button></div><small>密钥将在 30 秒后自动隐藏。</small><code id="key" hidden></code></article><article><h2>可用接口</h2><code>GET   /v1/models</code><code>POST  /v1/chat/completions</code><p>支持流式和非流式聊天。请求头使用 Authorization: Bearer &lt;API Key&gt;。</p></article></section>
+<section id="system" hidden><h1>系统设置</h1><article><div class="row"><h2>版本更新</h2><button class="go" id="checkUpdate">检查更新</button></div>
+<p>当前版本 <strong id="version"></strong></p><div id="releaseState" role="status"></div>
+<div id="releaseDetail" hidden><h2 style="margin-top:18px">更新日志</h2><pre id="notes"></pre><p><a target="_blank" rel="noopener noreferrer" href="https://github.com/wangshuyu/workbuddy2api-test/releases" style="background:none;border:0;color:#106759;padding:0">查看全部版本 ↗</a></p>
+<button class="go" id="upgrade" hidden>一键升级</button></div></article></section>
 <section id="security" hidden><h1>账号与密码</h1><p>保存后需要重新登录，API Key 保持不变。</p><form id="changeEmail"><h2>修改登录邮箱</h2>
 <p style="overflow-wrap:anywhere">当前账号 <strong id="currentEmail"></strong></p>
 <label>新邮箱<input id="newEmail" type="email" autocomplete="username" maxlength="254" required></label>
@@ -177,5 +188,52 @@ $('check').onclick=async()=>{await call('check');$('check').textContent='已提�
 $('add').onclick=async()=>{if(busy)return;$('notice').textContent='';$('add').disabled=true;try{const x=await call('start');flow=x.flow;$('oauth').href=x.url;$('link').hidden=false}finally{$('add').disabled=false}}
 setInterval(async()=>{if(!flow||busy)return;busy=true;try{if((await call('poll')).ok){flow='';$('link').hidden=true;await update()}}catch(e){flow='';$('link').hidden=true;throw e}finally{busy=false}},3500)
 window.onunhandledrejection=e=>$('notice').textContent=e.reason.message
-route();update();setInterval(()=>{if(!$('desk').hidden&&!document.hidden)update()},10000)
+async function boot(){
+ const info=await (await fetch('/bootstrap',{cache:'no-store'})).json()
+ $('version').textContent=info.version
+ if(info.setup){
+  $('setup').hidden=false
+  $('codeLabel').hidden=!info.code
+  $('firstCode').required=info.code
+  return
+ }
+ await update()
+}
+$('setup').onsubmit=async e=>{
+ e.preventDefault()
+ const btn=e.target.querySelector('button')
+ const email=$('firstEmail').value.trim(),password=$('firstPassword').value,confirm=$('firstConfirm').value
+ if(password!==confirm)throw Error('两次密码不一致')
+ btn.disabled=true
+ try{
+  await call('setup',JSON.stringify({email,password,confirm,code:$('firstCode').value.trim()}))
+  $('setup').reset();$('setup').hidden=true;$('email').value=email;$('notice').textContent=''
+  view(false);await call('login',JSON.stringify({email,password}));await update()
+ }finally{btn.disabled=false}
+}
+let latest=''
+$('checkUpdate').onclick=async()=>{
+ $('checkUpdate').disabled=true;$('releaseDetail').hidden=true;$('releaseState').textContent='正在检查 GitHub 发布版本…'
+ try{
+  const x=await call('release')
+  latest=x.latest
+  $('releaseState').textContent=x.available?(x.supported?'可升级至 '+latest:'最新版本缺少本平台的校验信息'):'当前已是最新版本'
+  $('notes').textContent=x.notes||'暂无更新说明';$('releaseDetail').hidden=false;$('upgrade').hidden=!(x.available&&x.supported)
+ }catch(e){$('releaseState').textContent=e.message}finally{$('checkUpdate').disabled=false}
+}
+$('upgrade').onclick=async()=>{
+ if(!confirm('升级至 '+latest+' 后将重启服务，需要重新登录。建议先备份数据。继续吗？'))return
+ $('upgrade').disabled=$('checkUpdate').disabled=true
+ $('releaseState').textContent='正在下载并校验安装包…'
+ try{
+  await call('upgrade',JSON.stringify({tag:latest}))
+  $('releaseState').textContent='正在重启，请稍候…'
+  for(let i=0;i<80;i++){
+   await new Promise(resolve=>setTimeout(resolve,2000))
+   try{const x=await (await fetch('/bootstrap',{cache:'no-store'})).json();if(x.version===latest){location.reload();return}}catch{}
+  }
+  $('releaseState').textContent='未确认新版本启动，请刷新页面检查版本及服务日志。'
+ }catch(e){$('releaseState').textContent=e.message}finally{$('upgrade').disabled=$('checkUpdate').disabled=false}
+}
+route();boot();setInterval(()=>{if(!$('desk').hidden&&!document.hidden)update()},10000)
 </script></html>

@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - run: bash packaging/release.sh "$GITHUB_REF_NAME"
+      - name: Test Docker package
+        run: |
+          unzip -q dist/wblite-docker.zip -d /tmp/wblite
+          cd /tmp/wblite
+          docker compose up -d
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:7864/bootstrap | grep '"setup":true'
+          docker compose down -v
+      - name: Publish packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "WorkBuddy API Lite $GITHUB_REF_NAME" --generate-notes --notes "首次安装请阅读 README。Docker 用户下载 wblite-docker.zip，其他用户按系统和处理器选择 ZIP。SHA256SUMS 提供校验值。"

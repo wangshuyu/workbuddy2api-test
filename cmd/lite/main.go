@@ -13,6 +13,7 @@ import (
 
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/mail"
 	"net/url"
@@ -183,7 +184,7 @@ func oauth(w http.ResponseWriter, r *http.Request, start bool) {
 	defer cancel()
 	exe, _ := os.Executable()
 	cmd := exec.CommandContext(ctx, exe, "--site=cn", op)
-	cmd.Env = append(os.Environ(), "TMPDIR="+filepath.Dir(stateFile))
+	cmd.Env = append(os.Environ(), "TMPDIR="+filepath.Dir(stateFile), "WBLITE_LOGIN_DIR="+filepath.Dir(stateFile))
 	b, e := cmd.Output()
 	if e != nil {
 		if ex, ok := e.(*exec.ExitError); ok && !start && strings.Contains(string(ex.Stderr), "waiting for login") {
@@ -336,6 +337,19 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Frame-Options", "DENY")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if r.URL.Path == "/bootstrap" && r.Method == "GET" {
+		reply(w, obj{"setup": needsSetup.Load(), "code": needsSetup.Load() && setupCode != "", "version": version})
+		return
+	}
+	if r.URL.Path == "/setup" && r.Method == "POST" && r.Header.Get("X-Lite") == "1" {
+		r.Body = http.MaxBytesReader(w, r.Body, 4096)
+		setupHandler(w, r)
+		return
+	}
+	if needsSetup.Load() && r.URL.Path != "/" {
+		fail(w, 503, "请完成首次初始化")
+		return
+	}
 	if strings.HasPrefix(r.URL.Path, "/v1/") {
 		api(w, r)
 		return
@@ -391,6 +405,9 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/release", "/upgrade":
+		releaseHandler(w, r)
+		return
 	case "/requests":
 		reply(w, recentRequests())
 		return
@@ -524,51 +541,68 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	reply(w, obj{})
 }
 func main() {
-	if len(os.Args) > 1 {
+	if len(os.Args) == 1 {
+		launch()
+		return
+	}
+	if os.Args[1] == "--version" {
+		fmt.Println(version)
+		return
+	}
+	if os.Args[1] != "--serve" {
+		if dir := os.Getenv("WBLITE_LOGIN_DIR"); dir != "" {
+			stateFile = filepath.Join(dir, "wb2api-login-state.json")
+		}
 		loginCLI()
 		return
+	}
+	addr := os.Getenv("LISTEN")
+	if addr == "" {
+		addr = "127.0.0.1:7864"
 	}
 	dir, _ := os.Getwd()
 	stateFile = filepath.Join(dir, "wb2api-login-state.json")
 	if e := os.MkdirAll("accounts", 0700); e != nil {
 		log.Fatal(e)
 	}
-	cred := func(name, prefix string) string {
-		b, e := os.ReadFile(name)
-		if os.IsNotExist(e) {
-			b = []byte(prefix + secret())
-			e = os.WriteFile(name, b, 0600)
+	if !prepareSetup(addr) {
+		cred := func(name, prefix string) string {
+			b, e := os.ReadFile(name)
+			if os.IsNotExist(e) {
+				b = []byte(prefix + secret())
+				e = os.WriteFile(name, b, 0600)
+			}
+			if e != nil || len(strings.TrimSpace(string(b))) < 20 {
+				log.Fatal("invalid credentials")
+			}
+			return strings.TrimSpace(string(b))
 		}
-		if e != nil || len(strings.TrimSpace(string(b))) < 20 {
-			log.Fatal("invalid credentials")
+		emailBytes, readErr := os.ReadFile("admin-email")
+		adminEmail = strings.TrimSpace(string(emailBytes))
+		if addr, err := mail.ParseAddress(adminEmail); readErr != nil || err != nil || addr.Address != adminEmail {
+			log.Fatal("invalid admin-email")
 		}
-		return strings.TrimSpace(string(b))
-	}
-	emailBytes, readErr := os.ReadFile("admin-email")
-	adminEmail = strings.TrimSpace(string(emailBytes))
-	if addr, err := mail.ParseAddress(adminEmail); readErr != nil || err != nil || addr.Address != adminEmail {
-		log.Fatal("invalid admin-email")
-	}
-	pass = loadPassword()
-	key = cred("api-key", "sk-")
-	loadRequests()
-	b, _ := os.ReadFile("events.json")
-	json.Unmarshal(b, &events)
-	files, _ := filepath.Glob("accounts/*.json")
-	for _, f := range files {
-		b, _ := os.ReadFile(f)
-		a, e := auth.Parse(b)
-		if e == nil {
-			a.FilePath = f
-			pool[strings.TrimSuffix(filepath.Base(f), ".json")] = a
-		} else {
-			event("账号文件读取失败")
+		pass = loadPassword()
+		key = cred("api-key", "sk-")
+		loadRequests()
+		b, _ := os.ReadFile("events.json")
+		json.Unmarshal(b, &events)
+		files, _ := filepath.Glob("accounts/*.json")
+		for _, f := range files {
+			b, _ := os.ReadFile(f)
+			a, e := auth.Parse(b)
+			if e == nil {
+				a.FilePath = f
+				pool[strings.TrimSuffix(filepath.Base(f), ".json")] = a
+			} else {
+				event("账号文件读取失败")
+			}
 		}
+		if data, err := os.ReadFile("preferred"); err == nil && pool[string(data)] != nil {
+			preferred = string(data)
+		}
+		event("服务已启动")
 	}
-	if data, err := os.ReadFile("preferred"); err == nil && pool[string(data)] != nil {
-		preferred = string(data)
-	}
-	event("服务已启动")
 	go func() {
 		check(false)
 		for t := range time.Tick(time.Minute) {
@@ -578,9 +612,22 @@ func main() {
 			}
 		}
 	}()
-	addr := os.Getenv("LISTEN")
-	if addr == "" {
-		addr = "127.0.0.1:7864"
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		log.Fatal(err)
 	}
-	log.Fatal((&http.Server{Addr: addr, Handler: http.HandlerFunc(serve), ReadHeaderTimeout: 8 * time.Second, IdleTimeout: 60 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 10 * time.Minute}).ListenAndServe())
+	confirmUpdate()
+	log.Printf("WorkBuddy API Lite %s  http://%s/", version, addr)
+	server := &http.Server{Handler: http.HandlerFunc(serve), ReadHeaderTimeout: 8 * time.Second, IdleTimeout: 60 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 10 * time.Minute}
+	go func() {
+		<-restart
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		server.Shutdown(ctx)
+		os.Exit(42)
+	}()
+	if err := server.Serve(listener); err != http.ErrServerClosed {
+		log.Fatal(err)
+	}
+	select {}
 }

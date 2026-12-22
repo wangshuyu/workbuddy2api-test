@@ -1,0 +1,14 @@
+services:
+  wblite:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-7864}:7864"
+    volumes:
+      - wblite-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  wblite-data: {}
