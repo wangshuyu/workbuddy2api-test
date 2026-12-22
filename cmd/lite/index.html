@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WorkBuddy Api Lite 控制台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#162838;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:30px 5%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #dce3e7}b{font-size:19px;letter-spacing:-.5px}i{display:inline-grid;place-items:center;width:34px;height:34px;background:#106759;color:white;border-radius:11px;margin-right:10px;font-style:normal}h1{font-size:27px;margin:0}h2{font-size:17px;margin:0 0 14px}small,p{color:#617283;font-size:14px}p{margin:6px 0 16px}button,input,a{border:1px solid #d7dfe4;padding:10px 15px;border-radius:9px;background:white;font:inherit;color:inherit}button,a{cursor:pointer;font-size:14px;font-weight:550}button:hover{box-shadow:0 2px 7px #163a4020}.go,a{background:#106759;color:white;border-color:#106759}article,form{background:white;border:1px solid #e0e6eb;border-radius:16px;padding:24px;margin:20px 0}form{max-width:390px;margin:12vh auto;box-shadow:0 14px 38px #18354909;padding:32px}form input,form button{width:100%;margin-top:12px}.hero{margin:32px 0 20px}.entry{padding:14px 0;border-top:1px solid #edf0f3}.entry button{padding:5px 10px;color:#96504a}.pill{background:#dcf4ec;color:#126556;border-radius:12px;padding:3px 10px;font-size:13px}code,pre{font:14px/1.9 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:320px;overflow:auto;margin:0}code{display:block;background:#f3f6f8;padding:10px;border-radius:6px;margin-top:9px}#notice{color:#a83e26;position:sticky;top:10px;background:#fff3e9;padding:10px;border-radius:8px}#notice:empty{display:none}#empty{text-align:center;padding:26px;color:#647687}a{display:inline-block} [hidden]{display:none!important}
+</style><style>
+body{background:#f5f7f9}main{max-width:none;padding:0}
+#desk{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#102d30;color:#edf9f8;display:flex;flex-direction:column;padding:32px 18px;position:sticky;top:0;height:100vh}
+aside b{padding-left:11px;margin-bottom:42px;font-size:21px}
+aside i{background:#86e6c4;color:#0d3c34}
+nav{display:grid;grid-template-columns:1fr;gap:6px}
+nav a,#exit{border:0;background:none;text-decoration:none;color:#c1d6d4;padding:13px 16px;display:flex;gap:14px;align-items:center;font-size:15px}
+nav a:hover,#exit:hover{background:#214246}
+nav a[aria-current]{background:#26504d;color:#99f2ce;font-weight:650}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#exit{margin-top:auto}
+.content{width:100%;max-width:1100px;padding:52px 6%;margin:auto;margin-top:0;min-width:0}
+h1{font-size:26px}article{border-radius:13px;margin:24px 0}article h2{margin:0 0 8px}
+#notice{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:3;box-shadow:0 3px 12px #102d3012}
+#login{margin:12vh auto;width:min(90%,390px)}
+#change,#changeEmail{max-width:490px;margin:24px 0;box-shadow:none;padding:26px}
+label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:62vh;line-height:2.2}#empty{padding:58px 0}
+#rows strong,#days strong{overflow-wrap:anywhere}#filter{width:min(100%,220px)}
+@media(max-width:760px){#desk{display:block}aside{height:auto;padding:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;z-index:2}aside b{margin:0;padding:0}nav{grid-row:2;grid-column:1/-1;display:flex;gap:0}nav a{flex-direction:column;padding:7px 4px;gap:3px;font-size:12px;flex:1;white-space:nowrap}#exit{padding:6px}#exit svg{display:none}.content{padding:26px 4%}article{padding:16px}h1{font-size:22px}}
+</style>
+<style>
+.scroll{overflow:auto;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid #e5ebef;padding:12px 9px;white-space:nowrap}th{color:#537071;background:#f3f7f7}td:last-child{white-space:normal;min-width:90px}td:nth-child(2),td:nth-child(3),td:nth-child(4){white-space:normal;overflow-wrap:anywhere;min-width:85px;max-width:150px}td:nth-child(7){font-weight:700;color:#106759}tr.bad td:nth-child(7){color:#b74222}#reqType{border:1px solid #d7dfe4;padding:10px;border-radius:9px;background:white;color:inherit;font:inherit}#reqSearch{max-width:100%}button:disabled{opacity:.5;cursor:default}#requests article{padding:18px}
+@media(max-width:760px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{flex-direction:row;justify-content:center}nav svg{width:16px}}
+.brand{display:flex;align-items:center;line-height:1.25;font-size:19px;letter-spacing:0}.brand small{display:block;font-size:13px;font-weight:500;color:inherit;opacity:.82;margin-top:3px}.brand i{font-size:18px;flex:none}</style><main><div id="notice" role="status"></div>
+<form id="login" hidden><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b><p>请使用管理员邮箱登录</p><label>邮箱<input type="email" id="email" autocomplete="username" required></label><label>密码<input type="password" id="pw" autocomplete="current-password" required></label><button class="go">登录</button></form>
+<div id="desk" hidden><aside><b class="brand"><i aria-hidden="true">W</i><span>WorkBuddy <small>Api Lite 控制台</small></span></b>
+<nav aria-label="管理菜单">
+<a href="#accounts"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-18a4 4 0 0 1 0 8m2 3q4 1 4 7"/></svg>账号管理</a>
+<a href="#checkin"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>签到管理</a>
+<a href="#requests"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>请求日志</a>
+<a href="#history"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 9h3m-3 4h6m-6 4h6"/></svg>运行日志</a>
+<a href="#proxy"><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>反代 API</a>
+<a href="#security"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>账号与密码</a>
+</nav><button id="exit"><svg viewBox="0 0 24 24"><path d="M11 3H4v18h7m-1-9h12m-5-5 5 5-5 5"/></svg>退出登录</button></aside>
+<div class="content">
+<section id="accounts"><div class="row"><h1>账号管理 <span class="pill" id="count"></span></h1><button class="go" id="add">＋ 添加账号</button></div>
+<p>通过 CodeBuddy 授权，API 请求将自动轮换账号。</p>
+<article id="link" hidden><a target="_blank" rel="noreferrer" id="oauth">前往 CodeBuddy 授权 ↗</a><p>请在新窗口完成登录，授权后此页会自动更新。</p></article>
+<article><h2>已授权账号</h2><div id="empty">暂无账号，点击「添加账号」开始授权。</div><div id="rows"></div></article></section>
+<section id="checkin" hidden><div class="row"><h1>签到管理</h1><button id="check" class="go">立即签到</button></div><p>每天北京时间 09:00 自动签到，21:00 补签。已签到的账号会自动跳过。</p>
+<article><div class="row"><h2>今日签到</h2><span id="progress" class="pill"></span></div><div id="days"></div></article></section>
+<section id="requests" hidden>
+<div class="row"><h1>请求日志</h1><button id="refreshReq">刷新</button></div>
+<p>最近 500 次 API 请求 · 北京时间 · 请求结束后记录，每 10 秒刷新</p>
+<article><div class="row"><input id="reqSearch" type="search" placeholder="接口、模型、账号或状态码" aria-label="搜索请求">
+<select aria-label="请求结果" id="reqType"><option value="">全部结果</option><option value="ok">成功</option><option value="bad">异常</option></select><small id="reqTotal"></small></div>
+<div class="scroll"><table><thead><tr><th>时间</th><th>接口</th><th>模型</th><th>账号</th><th>模式</th><th>耗时</th><th>状态</th><th>说明</th></tr></thead><tbody id="reqRows"></tbody></table></div>
+<p id="noReq">暂无请求记录</p>
+<div class="row"><button id="prevReq">上一页</button><small id="reqPage"></small><button id="nextReq">下一页</button></div>
+</article></section>
+<section id="history" hidden><div class="row"><h1>运行日志</h1><input type="search" id="filter" placeholder="搜索日志" aria-label="搜索日志"></div><p>最近 200 条记录 · 北京时间 · 每 10 秒刷新</p><article><pre id="logs"></pre></article></section>
+<section id="proxy" hidden><h1>反代 API</h1><p>在兼容 OpenAI 的客户端填写以下地址和密钥。</p><article><h2>优先使用账号</h2>
+<p>所有客户端共用此设置。优先账号不可用时，系统会尝试其他账号。下一次请求仍从优先账号开始。</p>
+<div class="row"><select id="priority" aria-label="优先使用账号" style="min-width:0;flex:1 1 220px;max-width:100%;border:1px solid #d7dfe4;background:white;padding:11px;border-radius:9px;font:inherit"></select>
+<button class="go" id="savePriority" disabled>保存设置</button></div>
+<small id="priorityState" role="status" style="display:block;margin-top:12px;overflow-wrap:anywhere"></small></article><article><h2>Base URL</h2><code id="base"></code></article><article><div class="row"><h2>API Key</h2><button id="show">显示密钥</button></div><small>密钥将在 30 秒后自动隐藏。</small><code id="key" hidden></code></article><article><h2>可用接口</h2><code>GET   /v1/models</code><code>POST  /v1/chat/completions</code><p>支持流式和非流式聊天。请求头使用 Authorization: Bearer &lt;API Key&gt;。</p></article></section>
+<section id="security" hidden><h1>账号与密码</h1><p>保存后需要重新登录，API Key 保持不变。</p><form id="changeEmail"><h2>修改登录邮箱</h2>
+<p style="overflow-wrap:anywhere">当前账号 <strong id="currentEmail"></strong></p>
+<label>新邮箱<input id="newEmail" type="email" autocomplete="username" maxlength="254" required></label>
+<label>当前密码<input id="verifyEmail" type="password" autocomplete="current-password" required></label>
+<button class="go">保存新邮箱</button></form>
+<form id="change"><h2>修改密码</h2>
+<label>当前密码<input id="old" type="password" autocomplete="current-password" required></label>
+<label>新密码<input id="newpw" type="password" autocomplete="new-password" minlength="7" required><small>至少 7 个字符，最多 72 字节</small></label>
+<label>确认新密码<input id="again" type="password" autocomplete="new-password" required></label>
+<button class="go">保存新密码</button></form></section>
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id)
+
+let reqs=[],reqPage=0
+function renderReq(){
+ const query=$('reqSearch').value.trim().toLowerCase(),kind=$('reqType').value
+ const rows=reqs.filter(r=>(!kind||kind===(r.Note?'bad':'ok'))&&Object.values(r).join(' ').toLowerCase().includes(query))
+ const pages=Math.max(1,Math.ceil(rows.length/25))
+ reqPage=Math.max(0,Math.min(reqPage,pages-1))
+ $('reqTotal').textContent=rows.length+' 条 · 异常 '+rows.filter(r=>r.Note).length+' 条'
+ $('reqPage').textContent=(reqPage+1)+' / '+pages
+ $('prevReq').disabled=reqPage===0;$('nextReq').disabled=reqPage+1>=pages
+ $('noReq').hidden=rows.length>0
+ $('reqRows').replaceChildren(...rows.slice(reqPage*25,reqPage*25+25).map(r=>{
+ const tr=document.createElement('tr');if(r.Note)tr.className='bad'
+ const note=({'Invalid API key':'密钥无效','Invalid chat request':'请求参数错误','Unknown endpoint':'接口或方法不支持'})[r.Note]||r.Note||'成功'
+ for(const v of [r.Time.slice(5),r.Method+' '+r.Path,r.Model,r.Account,r.Mode,r.Millis+' ms',r.Status,note+(r.Attempts>1?' · 尝试 '+r.Attempts+' 次':'')]){
+ const td=document.createElement('td');td.textContent=v||'—';tr.append(td)}
+ return tr}))
+}
+async function refreshReq(){if(!$('requests').hidden&&!$('desk').hidden){reqs=await call('requests');renderReq()}}
+$('refreshReq').onclick=refreshReq
+$('prevReq').onclick=()=>{reqPage--;renderReq()}
+$('nextReq').onclick=()=>{reqPage++;renderReq()}
+$('reqSearch').oninput=$('reqType').onchange=()=>{reqPage=0;renderReq()}
+let logData=[]
+function route(){
+ const links=[...document.querySelectorAll('nav a')]
+ const active=links.find(a=>a.hash===location.hash)||links[0]
+ for(const a of links){
+  $(a.hash.slice(1)).hidden=a!==active
+  if(a===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ }
+ hideKey();$('changeEmail').reset();$('change').reset();$('notice').textContent=''
+}
+window.onhashchange=()=>{route();refreshReq()}
+function showLogs(){$('logs').textContent=logData.filter(line=>line.includes($('filter').value.trim())).join('\n')||'暂无匹配记录'}
+$('filter').oninput=showLogs
+$('changeEmail').onsubmit=async e=>{
+ e.preventDefault()
+ const email=$('newEmail').value.trim()
+ await call('email',JSON.stringify({email,current:$('verifyEmail').value}))
+ view(false);$('email').value=email;$('notice').textContent='邮箱已修改，请使用新邮箱和原密码登录'
+}
+$('change').onsubmit=async e=>{
+ e.preventDefault()
+ if($('newpw').value!==$('again').value)throw Error('两次输入的新密码不一致')
+ await call('password',JSON.stringify({current:$('old').value,new:$('newpw').value}))
+ $('changeEmail').reset();$('change').reset();view(false);$('notice').textContent='密码已修改，请用新密码登录'
+}
+let flow='',busy=false
+function view(ok){$('desk').hidden=$('exit').hidden=!ok;$('login').hidden=ok;if(!ok){$('changeEmail').reset();$('change').reset();flow='';$('link').hidden=true;hideKey()}}
+function hideKey(){$('key').hidden=true;$('key').textContent='';$('show').textContent='显示密钥'}
+async function call(path,body=''){
+ const r=await fetch('/'+path,{method:'POST',headers:{'X-Lite':'1','X-Flow':flow},body})
+ if(r.status===401){view(false);if(path==='status')return}
+ const x=await r.json();if(!r.ok)throw Error(x.error.message);return x
+}
+let savedID='',optionList='',saving=false
+const priority=$('priority')
+function syncPriority(x){
+ const choices=[['','自动轮换'],...x.rows.map(a=>[a.id,(a.name||'CodeBuddy')+' · '+a.uid]).sort((a,b)=>a[0].localeCompare(b[0]))]
+ const signature=JSON.stringify(choices)
+ const selected=priority.value
+ if(signature!==optionList){
+  priority.replaceChildren(...choices.map(([id,label])=>new Option(label,id)))
+  optionList=signature
+ }
+ priority.value=selected!==savedID&&choices.some(([id])=>id===selected)?selected:x.preferred
+ savedID=x.preferred
+ priority.disabled=saving||!x.rows.length
+ $('savePriority').disabled=saving||priority.value===savedID
+ $('priorityState').textContent=x.rows.length?'当前生效：'+(choices.find(([id])=>id===savedID)?.[1]||'自动轮换'):'请先在账号管理中添加账号。'
+}
+priority.onchange=()=>{$('savePriority').disabled=priority.value===savedID}
+$('savePriority').onclick=async()=>{
+ saving=true;priority.disabled=true;$('savePriority').disabled=true
+ try{
+  await call('preferred',JSON.stringify({id:priority.value}))
+  $('notice').textContent=''
+  await update()
+ }finally{saving=false;priority.disabled=false;$('savePriority').disabled=priority.value===savedID}
+}
+async function update(){
+ const x=await call('status');if(!x)return;view(true);syncPriority(x)
+ $('currentEmail').textContent=x.email
+ $('count').textContent=x.rows.length+' 个账号';$('empty').hidden=!!x.rows.length
+ $('progress').textContent=x.rows.filter(a=>a.day===x.today).length+' / '+x.rows.length+' 已签到'
+ $('days').textContent=x.rows.length?'':'暂无账号，请先在账号管理中添加。'
+ $('check').disabled=!x.rows.some(a=>a.day!==x.today)
+ logData=x.logs;showLogs();refreshReq()
+ $('rows').replaceChildren(...x.rows.sort((a,b)=>a.id.localeCompare(b.id)).map(a=>{
+ const row=document.createElement('div');row.className='row entry'
+ const name=document.createElement('strong');name.textContent=(a.name||'CodeBuddy')+' · '+a.uid
+ if(a.id===x.preferred)name.textContent+=' · API 优先';const day=document.createElement('small');day.textContent=a.day===x.today?'今日已签到':a.day?'上次签到 '+a.day:'等待签到';if(a.day===x.today)day.className='pill'
+ const del=document.createElement('button');del.textContent='移除';del.onclick=async()=>{if(confirm('移除此账号的本地授权？')){await call('remove?id='+a.id);await update()}}
+
+ const item=document.createElement('div');item.className='row entry';item.append(name.cloneNode(true),day);$('days').append(item)
+ row.append(name,del);return row}))
+}
+$('base').textContent=location.origin+'/v1'
+$('login').onsubmit=async e=>{e.preventDefault();await call('login',JSON.stringify({email:$('email').value.trim(),password:$('pw').value}));$('pw').value='';$('notice').textContent='';await update()}
+$('exit').onclick=async()=>{await call('logout');location.reload()}
+$('show').onclick=async()=>{if(!$('key').hidden)return hideKey();$('key').textContent=(await call('key')).key;$('key').hidden=false;$('show').textContent='隐藏密钥';setTimeout(hideKey,30000)}
+$('check').onclick=async()=>{await call('check');$('check').textContent='已提交';setTimeout(()=>{$('check').textContent='立即签到';update()},1800)}
+$('add').onclick=async()=>{if(busy)return;$('notice').textContent='';$('add').disabled=true;try{const x=await call('start');flow=x.flow;$('oauth').href=x.url;$('link').hidden=false}finally{$('add').disabled=false}}
+setInterval(async()=>{if(!flow||busy)return;busy=true;try{if((await call('poll')).ok){flow='';$('link').hidden=true;await update()}}catch(e){flow='';$('link').hidden=true;throw e}finally{busy=false}},3500)
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message
+route();update();setInterval(()=>{if(!$('desk').hidden&&!document.hidden)update()},10000)
+</script></html>

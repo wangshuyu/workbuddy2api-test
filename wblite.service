@@ -1,0 +1,19 @@
+[Unit]
+Description=WorkBuddy API Lite
+After=network-online.target
+Wants=network-online.target
+[Service]
+Environment=LISTEN=127.0.0.1:7864
+Environment=TMPDIR=/opt/wb-lite/runtime
+User=wblite
+WorkingDirectory=/opt/wb-lite/runtime
+ExecStart=/opt/wb-lite/wblite
+Restart=on-failure
+RestartSec=5
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target
