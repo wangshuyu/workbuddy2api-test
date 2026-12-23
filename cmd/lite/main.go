@@ -458,6 +458,9 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	case "/release", "/upgrade":
 		releaseHandler(w, r)
 		return
+	case "/tunnel":
+		tunnelHandler(w, r)
+		return
 	case "/requests":
 		reply(w, recentRequests())
 		return
@@ -651,6 +654,7 @@ func main() {
 		if data, err := os.ReadFile("preferred"); err == nil && pool[string(data)] != nil {
 			preferred = string(data)
 		}
+		loadTunnelConfig()
 		event("服务已启动")
 	}
 	go func() {
@@ -667,10 +671,12 @@ func main() {
 		log.Fatal(err)
 	}
 	confirmUpdate()
+	setTunnelLocalAddr(listener.Addr().String())
 	log.Printf("WorkBuddy API Lite %s  http://%s/", version, addr)
 	server := &http.Server{Handler: http.HandlerFunc(serve), ReadHeaderTimeout: 8 * time.Second, IdleTimeout: 60 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 10 * time.Minute}
 	go func() {
 		<-restart
+		stopTunnel()
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		server.Shutdown(ctx)
