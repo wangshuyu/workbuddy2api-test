@@ -10,7 +10,7 @@
 
 从 [最新版本](https://github.com/wangshuyu/workbuddy2api-test/releases/latest) 下载下表中的一个 ZIP，解压到可写目录。使用发布包无需安装 Go。GitHub 自动生成的 Source code 是源码。
 
-| 环境 | 安装包 | 解压后启动 |
+| 环境 | 安装包 | 解压后启动 |  
 | --- | --- | --- |
 | Docker Compose，Linux AMD64 或 ARM64 | [wblite-docker.zip](https://github.com/wangshuyu/workbuddy2api-test/releases/latest/download/wblite-docker.zip) | 在解压目录运行 `docker compose up -d` |
 | Windows x64 | [wblite-windows-amd64.zip](https://github.com/wangshuyu/workbuddy2api-test/releases/latest/download/wblite-windows-amd64.zip) | 双击 `wblite.exe`，保留窗口 |
