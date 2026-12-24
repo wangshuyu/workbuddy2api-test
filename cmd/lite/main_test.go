@@ -28,7 +28,7 @@ func TestLite(t *testing.T) {
 	var calls atomic.Int32
 	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {
-			fmt.Fprint(w, `{"code":0,"data":{"models":[{"id":"test","name":"Test Model","vendor":"fixture","maxOutputTokens":4096}],"agents":[{"name":"cli","models":["test"]}]}}`)
+			fmt.Fprint(w, `{"code":0,"data":{"models":[{"id":"fast-model","name":"快速","maxOutputTokens":4096},{"id":"balanced-model","name":"均衡","maxOutputTokens":4096},{"id":"deep-model","name":"极致","maxOutputTokens":4096},{"id":"test","name":"Test Model","vendor":"fixture","maxOutputTokens":4096}],"agents":[{"name":"cli","models":["fast-model","balanced-model","deep-model","test"]}]}}`)
 			return
 		}
 		if calls.Add(1) == 3 {
@@ -123,5 +123,10 @@ func TestLite(t *testing.T) {
 	serve(w, req)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"vendor":"fixture"`) || strings.Contains(w.Body.String(), key) {
 		t.Fatal("model list", w.Code, w.Body.String())
+	}
+	for _, hidden := range []string{"fast-model", "balanced-model", "deep-model"} {
+		if strings.Contains(w.Body.String(), hidden) {
+			t.Fatal("unexpected preset model", hidden, w.Body.String())
+		}
 	}
 }

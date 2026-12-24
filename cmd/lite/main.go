@@ -312,6 +312,9 @@ func modelAPI(w http.ResponseWriter, r *http.Request, console bool) {
 			}
 			data := []obj{}
 			for _, m := range ms {
+				if m.ID == "fast-model" || m.ID == "balanced-model" || m.ID == "deep-model" {
+					continue
+				}
 				item := obj{"id": m.ID, "object": "model", "owned_by": "codebuddy"}
 				if console {
 					item["vendor"] = m.Vendor
