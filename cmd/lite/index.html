@@ -165,7 +165,7 @@ label{display:block;margin:0 0 14px}form input{margin-top:6px}#logs{max-height:6
 <p>所有客户端共用此设置。优先账号不可用时，系统会尝试其他账号。下一次请求仍从优先账号开始。</p>
 <div class="row"><select id="priority" aria-label="优先使用账号" style="min-width:0;flex:1 1 220px;max-width:100%;border:1px solid #d7dfe4;background:white;padding:11px;border-radius:9px;font:inherit"></select>
 <button class="go" id="savePriority" disabled>保存设置</button></div>
-<small id="priorityState" role="status" style="display:block;margin-top:12px;overflow-wrap:anywhere"></small></article><article><h2>Base URL</h2><code id="base"></code></article><article><div class="row"><h2>公网访问（Cloudflare Tunnel）</h2><button id="tunnelToggle">开启公网访问</button></div><p>开启后默认生成免费临时公网地址（重启会变）；有自己域名可在下方填入 Tunnel Token。</p><small id="tunnelState" role="status" style="display:block;margin-top:8px;overflow-wrap:anywhere"></small><div id="tunnelUrlBox" hidden style="margin-top:12px"><div class="row"><code id="tunnelBase" style="flex:1;min-width:0;margin:0"></code><button id="copyTunnel">复制地址</button></div></div><div id="tunnelConfig" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid #e6ecef"><label>Tunnel Token（可选，留空使用临时公网）<input id="tunnelToken" type="password" autocomplete="off" placeholder="留空则使用免费临时公网"></label><label>自定义域名（可选，仅用于显示公网 Base URL）<input id="tunnelDomain" type="text" autocomplete="off" placeholder="例如 https://api.example.com"></label><small id="tunnelHint" style="display:block;margin:-6px 0 12px"></small><div class="row"><button class="go" id="saveTunnel">保存并应用</button><button id="clearTunnelToken" hidden>切换回临时公网</button></div></div></article><article><div class="row"><h2>API Key</h2><button id="show">显示密钥</button></div><small>密钥将在 30 秒后自动隐藏。</small><code id="key" hidden></code></article><article><div class="row"><h2>可用接口</h2><a href="#models">查看模型列表 →</a></div><code>GET   /v1/models</code><code>POST  /v1/chat/completions</code><p>支持流式和非流式聊天。请求头使用 Authorization: Bearer &lt;API Key&gt;。</p></article></section>
+<small id="priorityState" role="status" style="display:block;margin-top:12px;overflow-wrap:anywhere"></small></article><article><h2>Base URL</h2><code id="base"></code></article><article><div class="row"><h2>API Key</h2><button id="show">显示密钥</button></div><small>密钥将在 30 秒后自动隐藏。</small><code id="key" hidden></code></article><article><div class="row"><h2>可用接口</h2><a href="#models">查看模型列表 →</a></div><code>GET   /v1/models</code><code>POST  /v1/chat/completions</code><p>支持流式和非流式聊天。请求头使用 Authorization: Bearer &lt;API Key&gt;。</p></article></section>
 <section id="security" hidden><h1>账号与密码</h1><p>保存后需要重新登录，API Key 保持不变。</p><form id="changeEmail"><h2>修改登录邮箱</h2>
 <p style="overflow-wrap:anywhere">当前账号 <strong id="currentEmail"></strong></p>
 <label>新邮箱<input id="newEmail" type="email" autocomplete="username" maxlength="254" required></label>
@@ -377,7 +377,7 @@ $('change').onsubmit=async e=>{
  $('changeEmail').reset();$('change').reset();view(false);$('notice').textContent='密码已修改，请用新密码登录'
 }
 let flow='',busy=false
-function view(ok){$('desk').hidden=$('exit').hidden=!ok;$('login').hidden=ok;if(!ok){clearTimeout(tunnelTimer);$('changeEmail').reset();$('change').reset();flow='';$('link').hidden=true;hideKey()}}
+function view(ok){$('desk').hidden=$('exit').hidden=!ok;$('login').hidden=ok;if(!ok){$('changeEmail').reset();$('change').reset();flow='';$('link').hidden=true;hideKey()}}
 function hideKey(){$('key').hidden=true;$('key').textContent='';$('show').textContent='显示密钥'}
 async function call(path,body=''){
  const r=await fetch('/'+path,{method:'POST',headers:{'X-Lite':'1','X-Flow':flow},body})
@@ -417,7 +417,7 @@ async function update(){
   const name=a.name||'CodeBuddy',n=(seen.get(name)||0)+1
   seen.set(name,n);a.label=n===1?name:name+'（'+n+'）'
  }
- syncPriority(x);dashboardAccounts(x);syncModels(x);loadTunnel()
+ syncPriority(x);dashboardAccounts(x);syncModels(x)
  $('currentEmail').textContent=x.email
  $('count').textContent=x.rows.length+' 个账号';$('empty').hidden=!!x.rows.length
  $('progress').textContent=x.rows.filter(a=>a.day===x.today).length+' / '+x.rows.length+' 已签到'
@@ -441,52 +441,6 @@ async function update(){
  row.append(identity,day,del);return row}))
 }
 $('base').textContent=location.origin+'/v1'
-let tunnelEnabled=false,tunnelTimer=null,tunnelBusy=false
-function renderTunnel(t){
- tunnelEnabled=!!t.enabled
- $('tunnelToggle').textContent=tunnelEnabled?'关闭公网访问':'开启公网访问'
- $('tunnelToggle').className=tunnelEnabled?'':'go'
- $('tunnelConfig').hidden=!tunnelEnabled
- $('clearTunnelToken').hidden=!t.hasToken
- $('tunnelToken').placeholder=t.hasToken?'已保存 Token（留空保持不变）':'留空则使用免费临时公网'
- if(document.activeElement!==$('tunnelDomain'))$('tunnelDomain').value=t.domain||''
- $('tunnelHint').textContent='使用自定义域名时，请在 Cloudflare 后台将服务 URL 指向 '+(t.localUrl||'http://127.0.0.1:7864')
- const labels={stopped:'未开启',downloading:'正在下载 cloudflared…',starting:'正在建立隧道连接…',running:t.mode==='token'?'已连接（自定义域名）':'已连接（临时公网）',error:'连接异常：'+(t.error||'请检查网络或配置')}
- $('tunnelState').textContent='当前状态：'+(labels[t.state]||t.state)
- const pub=t.enabled&&t.state==='running'&&t.url?t.url+'/v1':''
- $('tunnelUrlBox').hidden=!pub
- if(pub)$('tunnelBase').textContent=pub
- clearTimeout(tunnelTimer)
- if(t.enabled&&(t.state==='downloading'||t.state==='starting'))tunnelTimer=setTimeout(loadTunnel,2000)
-}
-async function loadTunnel(){
- try{const t=await call('tunnel');if(t)renderTunnel(t)}catch{}
-}
-$('tunnelToggle').onclick=async()=>{
- if(tunnelBusy)return;tunnelBusy=true;$('tunnelToggle').disabled=true
- try{renderTunnel(await call('tunnel',JSON.stringify({enabled:!tunnelEnabled})))}finally{tunnelBusy=false;$('tunnelToggle').disabled=false}
-}
-$('saveTunnel').onclick=async()=>{
- if(tunnelBusy)return;tunnelBusy=true;$('saveTunnel').disabled=true
- try{
-  const body={enabled:true,domain:$('tunnelDomain').value.trim()}
-  const tok=$('tunnelToken').value.trim()
-  if(tok)body.token=tok
-  renderTunnel(await call('tunnel',JSON.stringify(body)))
-  $('tunnelToken').value=''
- }finally{tunnelBusy=false;$('saveTunnel').disabled=false}
-}
-$('clearTunnelToken').onclick=async()=>{
- if(tunnelBusy)return;tunnelBusy=true;$('clearTunnelToken').disabled=true
- try{
-  renderTunnel(await call('tunnel',JSON.stringify({enabled:true,clearToken:true,domain:''})))
-  $('tunnelToken').value='';$('tunnelDomain').value=''
- }finally{tunnelBusy=false;$('clearTunnelToken').disabled=false}
-}
-$('copyTunnel').onclick=async()=>{
- const u=$('tunnelBase').textContent;if(!u)return
- try{await navigator.clipboard.writeText(u);$('copyTunnel').textContent='已复制';setTimeout(()=>$('copyTunnel').textContent='复制地址',1500)}catch{}
-}
 $('login').onsubmit=async e=>{e.preventDefault();await call('login',JSON.stringify({email:$('email').value.trim(),password:$('pw').value}));$('pw').value='';$('notice').textContent='';await update()}
 $('exit').onclick=async()=>{await call('logout');location.reload()}
 $('show').onclick=async()=>{if(!$('key').hidden)return hideKey();$('key').textContent=(await call('key')).key;$('key').hidden=false;$('show').textContent='隐藏密钥';setTimeout(hideKey,30000)}
